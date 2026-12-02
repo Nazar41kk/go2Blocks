@@ -165,6 +165,18 @@ final class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
       recordStop: () => window.webkit.messageHandlers.go2.postMessage({op: "recordStop"}),
       recordCancel: () => window.webkit.messageHandlers.go2.postMessage({op: "recordCancel"}),
     };
+    // The page's console and uncaught errors go to the iPad's log (Console.app, or
+    // `xcrun devicectl device process launch --console ...`): the robot's answers are in there.
+    (() => {
+      const text = (a) => { try { return typeof a === "string" ? a : (a instanceof Error ? (a.stack || a.message) : JSON.stringify(a)); } catch (e) { return String(a); } };
+      const send = (level, args) => { try { window.webkit.messageHandlers.go2.postMessage({op: "log", level, text: args.map(text).join(" ").slice(0, 2000)}); } catch (e) {} };
+      for (const level of ["log", "info", "warn", "error"]) {
+        const original = console[level].bind(console);
+        console[level] = (...args) => { send(level, args); original(...args); };
+      }
+      window.addEventListener("error", (e) => send("error", ["uncaught", e.message, e.filename, e.lineno]));
+      window.addEventListener("unhandledrejection", (e) => send("error", ["unhandled rejection", e.reason && (e.reason.stack || e.reason.message || String(e.reason))]));
+    })();
     """
 
     func userContentController(_ userContentController: WKUserContentController,
@@ -174,6 +186,9 @@ final class ViewController: UIViewController, WKUIDelegate, WKNavigationDelegate
             return replyHandler(nil, "bad message")
         }
         switch op {
+        case "log":
+            NSLog("Go2 page %@: %@", (m["level"] as? String) ?? "log", (m["text"] as? String) ?? "")
+            replyHandler(nil, nil)
         case "post":
             guard let urlText = m["url"] as? String, let url = URL(string: urlText), Self.isLocal(url) else {
                 return replyHandler(nil, "only the local network is allowed")
