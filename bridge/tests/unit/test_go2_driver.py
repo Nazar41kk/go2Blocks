@@ -757,6 +757,40 @@ def test_the_robot_speaker_is_put_at_full_volume_unless_it_is_full_already(drive
     assert driver._vui.set == [DEFAULT_ROBOT_VOLUME]
 
 
+def test_walking_goes_through_obstacle_avoidance_and_control_comes_back_before_a_pose(driver):
+    class Avoid:
+        def __init__(self, refuse=0):
+            self.calls, self.refuse = [], refuse
+
+        def SwitchSet(self, on):
+            self.calls.append(("switch", on))
+            return self.refuse
+
+        def UseRemoteCommandFromApi(self, on):
+            self.calls.append(("remote", on))
+            return 0
+
+        def Move(self, vx, vy, vyaw):
+            self.calls.append(("move", vx))
+            return 0
+
+    connected(driver)
+    driver._avoid = Avoid()
+    asyncio.run(driver.move_velocity(0.0, 0.0, 0.0))        # nothing to steer: not switched on
+    assert driver._avoid.calls == []
+    asyncio.run(driver.move_velocity(0.2, 0.0, 0.0))
+    assert driver._avoid.calls == [("switch", True), ("remote", True), ("move", 0.2)]
+    asyncio.run(driver._release_avoidance())
+    assert driver._avoid.calls[-2:] == [("move", 0.0), ("remote", False)]
+    driver._avoid = Avoid()
+    asyncio.run(driver.set_avoidance(False))                 # the block: a plain Move
+    asyncio.run(driver.move_velocity(0.2, 0.0, 0.0))
+    assert driver._avoid.calls == []
+    driver._avoid, driver._avoid_wanted = Avoid(refuse=3203), True
+    asyncio.run(driver.move_velocity(0.2, 0.0, 0.0))         # refused: walks without it
+    assert driver._avoid_broken and driver._avoid_on is False
+
+
 def test_slow_mode_shares_the_walking_gait_but_not_its_name(driver):
     short, _ = connected(driver, firmware="older")
     asyncio.run(driver.set_style("walk"))

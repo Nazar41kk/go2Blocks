@@ -303,6 +303,26 @@
           "required": [
             "op",
             "id",
+            "on"
+          ],
+          "properties": {
+            "op": {
+              "const": "avoidance"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "on": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
             "direction",
             "cond"
           ],

@@ -109,6 +109,7 @@ class Executor:
         self._seen = None
         self._may_stand = self.driver.status().pose in _DOWN
         self._armed = False
+        await self.driver.set_avoidance(True)       # every run starts with obstacle avoidance on
         # Every run starts in walking mode, whatever the last run left the robot in. The gait
         # is selected before the first move, not here.
         self.style = DEFAULT_STYLE
@@ -273,6 +274,8 @@ class Executor:
                 await self._act(self.driver.set_lights, before)
         elif op == "photo":
             await self._photo(s["id"])
+        elif op == "avoidance":
+            await self.driver.set_avoidance(bool(s["on"]))
         elif op == "walk_until":
             await self.walk_until(s["direction"], s["cond"])
         elif op == "circle":

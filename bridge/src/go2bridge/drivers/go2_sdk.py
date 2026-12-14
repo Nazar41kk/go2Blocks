@@ -307,6 +307,10 @@ class Go2SdkDriver(RobotDriver):
         self._client = None         # 5 s timeout: Move, StopMove, poses, gaits, held actions
         self._long = None           # tricks and one-shot stunts: they reply when they are done
         self._vui = None            # head lights (VuiClient)
+        self._avoid = None          # ObstaclesAvoidClient: the robot's lidar steering
+        self._avoid_wanted = True   # the "obstacle avoidance" block (on at every run's start)
+        self._avoid_on = False      # the robot is taking its walking from the avoidance service
+        self._avoid_broken = False  # the robot refused it: walk without
         self._camera = None         # VideoClient
         self._switcher = None       # MotionSwitcherClient: only read (CheckMode), at connect
         self._audio = None          # the robot's audio player (audiohub): the dances' music
@@ -464,6 +468,7 @@ class Go2SdkDriver(RobotDriver):
         from unitree_sdk2py.go2.sport.sport_client import SportClient
         from unitree_sdk2py.go2.video.video_client import VideoClient
         from unitree_sdk2py.go2.vui.vui_client import VuiClient
+        from unitree_sdk2py.go2.obstacles_avoid.obstacles_avoid_client import ObstaclesAvoidClient
 
         link = self._link or webrtc_link.WebRtcLink(self.wifi_ip)
         self._link = link
@@ -479,6 +484,7 @@ class Go2SdkDriver(RobotDriver):
             client.SetTimeout(timeout)
             clients.append(_SportCalls(client))
         for name, cls, service in (("_vui", VuiClient, "vui"), ("_camera", VideoClient, "videohub"),
+                                   ("_avoid", ObstaclesAvoidClient, "obstacles_avoid"),
                                    ("_switcher", MotionSwitcherClient, "motion_switcher")):
             extra = webrtc_link.link_client(cls, link, service)
             extra.SetTimeout(3.0)
@@ -489,6 +495,7 @@ class Go2SdkDriver(RobotDriver):
         self.transport, self.robot_ip = "wifi", self.wifi_ip
         self._long = clients[1]
         self._client = clients[0]
+        self._avoid_on = self._avoid_broken = False     # a new link: the robot forgot it
 
     async def _watch_wifi(self) -> None:
         """Wi-Fi comes and goes: when the link is lost, connect again. Meanwhile no state
@@ -553,6 +560,8 @@ class Go2SdkDriver(RobotDriver):
             client.Init()
             clients.append(_SportCalls(client))
         for name, module, cls in (("_vui", "unitree_sdk2py.go2.vui.vui_client", "VuiClient"),
+                                  ("_avoid", "unitree_sdk2py.go2.obstacles_avoid.obstacles_avoid_client",
+                                   "ObstaclesAvoidClient"),
                                   ("_camera", "unitree_sdk2py.go2.video.video_client",
                                    "VideoClient"),
                                   ("_switcher",
@@ -865,6 +874,8 @@ class Go2SdkDriver(RobotDriver):
         if client is None:
             raise ConnectionError("robot not connected")
         fn = getattr(client, method)
+        if method not in ("Move", "StopMove") and self._avoid_on:
+            await self._release_avoidance()         # poses and tricks are the sport service's
         if motion:
             code = await asyncio.get_running_loop().run_in_executor(self._motion, fn, *args)
         else:
@@ -1137,7 +1148,7 @@ class Go2SdkDriver(RobotDriver):
             end = start + action.seconds
             while (now := time.monotonic()) < end:
                 sign = 1.0 if action.sdk or int(now - start) % 2 == 0 else -1.0
-                await self.move_velocity(sign * config.MARCH_SPEED, 0.0, 0.0)
+                await self._sport_move(sign * config.MARCH_SPEED, 0.0, 0.0)
                 await asyncio.sleep(period)
             finished = True
         finally:
@@ -1256,7 +1267,7 @@ class Go2SdkDriver(RobotDriver):
                 beat += seconds
                 while (left := beat - time.monotonic()) > 0.02:
                     if kind == "step":
-                        await self.move_velocity(*value)
+                        await self._sport_move(*value)
                         walking = True
                         await asyncio.sleep(min(1.0 / config.CONTROL_HZ, left))
                     else:
@@ -1340,7 +1351,55 @@ class Go2SdkDriver(RobotDriver):
         vx = max(-max_vx, min(max_vx, vx))
         vy = max(-max_vy, min(max_vy, vy))
         vyaw = max(-max_vyaw, min(max_vyaw, vyaw))
-        await self._call("Move", vx, vy, vyaw, motion=True)
+        if await self._avoid_move(vx, vy, vyaw):
+            return
+        await self._sport_move(vx, vy, vyaw)
+
+    async def _sport_move(self, vx: float, vy: float, vyaw: float) -> None:
+        """A plain sport Move (the dances' steps and the march use it: they are not steered)."""
+        if self._avoid_on:
+            await self._release_avoidance()
+        max_vx, max_vy, max_vyaw = self._caps
+        await self._call("Move", max(-max_vx, min(max_vx, vx)), max(-max_vy, min(max_vy, vy)),
+                         max(-max_vyaw, min(max_vyaw, vyaw)), motion=True)
+
+    # The robot's own obstacle avoidance (obstacles_avoid, from its lidar): walking through it
+    # makes the robot stop or go around a wall or a person, where a plain sport Move walks into
+    # them. The service takes velocity commands in place of the sport service while "remote
+    # commands from the API" are on; they are switched off before a pose, a trick or a stop.
+    async def set_avoidance(self, on: bool) -> None:
+        self._avoid_wanted = on
+        if not on:
+            await self._release_avoidance()
+
+    async def _avoid_move(self, vx: float, vy: float, vyaw: float) -> bool:
+        if not self._avoid_wanted or self._avoid_broken or self._avoid is None:
+            return False
+        run = asyncio.get_running_loop().run_in_executor
+        if not self._avoid_on:
+            if vx == 0.0 and vy == 0.0 and vyaw == 0.0:
+                return False                        # nothing to steer
+            code = await asyncio.to_thread(self._avoid.SwitchSet, True)
+            if not code:
+                code = await asyncio.to_thread(self._avoid.UseRemoteCommandFromApi, True)
+            if code:
+                self._avoid_broken = True
+                log.warning("Obstacle avoidance refused (%s): walking without it", code)
+                return False
+            self._avoid_on = True
+        await run(self._motion, self._avoid.Move, vx, vy, vyaw)
+        return True
+
+    async def _release_avoidance(self) -> None:
+        if not self._avoid_on or self._avoid is None:
+            return
+        self._avoid_on = False
+        try:
+            await asyncio.get_running_loop().run_in_executor(self._motion, self._avoid.Move,
+                                                             0.0, 0.0, 0.0)
+            await asyncio.to_thread(self._avoid.UseRemoteCommandFromApi, False)
+        except Exception:
+            log.exception("Obstacle avoidance could not be released")
 
     async def stop(self) -> None:
         # StopMove also ends a trick halfway and puts the robot back in its default gait
@@ -1349,8 +1408,12 @@ class Go2SdkDriver(RobotDriver):
         if self._client is None:
             return
         self._gait = self._style = None
+        if self._avoid_on and self._avoid is not None:
+            await asyncio.get_running_loop().run_in_executor(self._motion, self._avoid.Move,
+                                                             0.0, 0.0, 0.0)
         try:
             await self._call("StopMove", motion=True)
         except Exception:
             log.exception("StopMove failed")
+        await self._release_avoidance()
         await self.stop_music()                 # a dance's music ends with it

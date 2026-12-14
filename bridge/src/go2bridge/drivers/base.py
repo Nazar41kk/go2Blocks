@@ -122,6 +122,10 @@ class RobotDriver(ABC):
     async def move_velocity(self, vx: float, vy: float, vyaw: float) -> None:
         """Must be re-sent at CONTROL_HZ while moving."""
 
+    async def set_avoidance(self, on: bool) -> None:
+        """Walk with the robot's own obstacle avoidance (its lidar) on or off. Only the real
+        robot has it."""
+
     @abstractmethod
     async def set_lights(self, level: int) -> None:
         """Head light brightness, 0 (off) to 10. Raises ActionRefused on an error code."""
