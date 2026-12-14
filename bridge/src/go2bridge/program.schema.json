@@ -1,0 +1,1211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "go2-blocks/program.schema.json",
+  "title": "Go2 block program (v1)",
+  "type": "object",
+  "required": [
+    "version",
+    "body"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "body": {
+      "$ref": "#/$defs/statements"
+    }
+  },
+  "$defs": {
+    "statements": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/statement"
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "cond": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "battery_low"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "percent"
+          ],
+          "properties": {
+            "kind": {
+              "const": "chance"
+            },
+            "percent": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pose"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pose"
+            },
+            "pose": {
+              "enum": [
+                "lying",
+                "sitting",
+                "standing"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "color"
+          ],
+          "properties": {
+            "kind": {
+              "const": "sees_color"
+            },
+            "color": {
+              "enum": [
+                "red",
+                "yellow",
+                "green",
+                "blue"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "cond"
+          ],
+          "properties": {
+            "kind": {
+              "const": "not"
+            },
+            "cond": {
+              "$ref": "#/$defs/cond"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "op",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "kind": {
+              "const": "cmp"
+            },
+            "op": {
+              "enum": [
+                "lt",
+                "eq",
+                "gt"
+              ]
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "b": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "kind": {
+              "const": "and"
+            },
+            "a": {
+              "$ref": "#/$defs/cond"
+            },
+            "b": {
+              "$ref": "#/$defs/cond"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "kind": {
+              "const": "or"
+            },
+            "a": {
+              "$ref": "#/$defs/cond"
+            },
+            "b": {
+              "$ref": "#/$defs/cond"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "kind": {
+              "const": "contains"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "b": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "x",
+            "lo",
+            "hi"
+          ],
+          "properties": {
+            "kind": {
+              "const": "between"
+            },
+            "x": {
+              "$ref": "#/$defs/val"
+            },
+            "lo": {
+              "$ref": "#/$defs/val"
+            },
+            "hi": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "bool"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "kind": {
+              "const": "divisible"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "b": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        }
+      ]
+    },
+    "statement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "direction",
+            "steps"
+          ],
+          "properties": {
+            "op": {
+              "const": "move"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "enum": [
+                "forward",
+                "backward",
+                "left",
+                "right"
+              ]
+            },
+            "steps": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "direction",
+            "degrees"
+          ],
+          "properties": {
+            "op": {
+              "const": "turn"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "degrees": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "style"
+          ],
+          "properties": {
+            "op": {
+              "const": "style"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "style": {
+              "enum": [
+                "walk",
+                "run",
+                "ai",
+                "slow"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "pose"
+          ],
+          "properties": {
+            "op": {
+              "const": "pose"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "pose": {
+              "enum": [
+                "stand_up",
+                "lie_down",
+                "sit",
+                "rise",
+                "recover"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "trick"
+          ],
+          "properties": {
+            "op": {
+              "const": "trick"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "trick": {
+              "enum": [
+                "hello",
+                "stretch",
+                "dance1",
+                "dance2",
+                "heart",
+                "bow",
+                "happy",
+                "wiggle_hips",
+                "wallow",
+                "march",
+                "dance3",
+                "dance4",
+                "look_up",
+                "look_down",
+                "look_left",
+                "look_right",
+                "lean_left",
+                "lean_right",
+                "nod",
+                "shake_head",
+                "wag",
+                "look_around",
+                "crouch",
+                "sway",
+                "bob",
+                "tilt_head",
+                "sniff",
+                "play_bow",
+                "twist",
+                "peekaboo",
+                "shiver",
+                "squats"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "stunt"
+          ],
+          "properties": {
+            "op": {
+              "const": "stunt"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "stunt": {
+              "enum": [
+                "front_jump",
+                "front_pounce",
+                "front_flip",
+                "back_flip",
+                "side_flip",
+                "handstand",
+                "walk_upright",
+                "hop",
+                "bound",
+                "cross_step",
+                "hop_spin_left",
+                "hop_spin_right"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "seconds"
+          ],
+          "properties": {
+            "op": {
+              "const": "wait"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "seconds": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "times",
+            "body"
+          ],
+          "properties": {
+            "op": {
+              "const": "repeat"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "times": {
+              "$ref": "#/$defs/int"
+            },
+            "body": {
+              "$ref": "#/$defs/statements"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "body"
+          ],
+          "properties": {
+            "op": {
+              "const": "forever"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "body": {
+              "$ref": "#/$defs/statements"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "body"
+          ],
+          "properties": {
+            "op": {
+              "const": "if_battery_low"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "body": {
+              "$ref": "#/$defs/statements"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "cond",
+            "body"
+          ],
+          "properties": {
+            "op": {
+              "const": "if"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "cond": {
+              "$ref": "#/$defs/cond"
+            },
+            "body": {
+              "$ref": "#/$defs/statements"
+            },
+            "else": {
+              "$ref": "#/$defs/statements"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "cond",
+            "body"
+          ],
+          "properties": {
+            "op": {
+              "const": "repeat_until"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "cond": {
+              "$ref": "#/$defs/cond"
+            },
+            "body": {
+              "$ref": "#/$defs/statements"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "cond"
+          ],
+          "properties": {
+            "op": {
+              "const": "wait_until"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "cond": {
+              "$ref": "#/$defs/cond"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "level"
+          ],
+          "properties": {
+            "op": {
+              "const": "lights"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "level": {
+              "enum": [
+                "off",
+                "dim",
+                "bright"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "times"
+          ],
+          "properties": {
+            "op": {
+              "const": "blink"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "times": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id"
+          ],
+          "properties": {
+            "op": {
+              "const": "photo"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "direction"
+          ],
+          "properties": {
+            "op": {
+              "const": "circle"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "enum": [
+                "left",
+                "right"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "name",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "set_var"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "name": {
+              "$ref": "#/$defs/varName"
+            },
+            "value": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "name",
+            "by"
+          ],
+          "properties": {
+            "op": {
+              "const": "change_var"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "name": {
+              "$ref": "#/$defs/varName"
+            },
+            "by": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "sound"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_play"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "sound": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "sound"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_play_done"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "sound": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_stop"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_set_volume"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_change_volume"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "value": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "effect",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_set_effect"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "effect": {
+              "enum": [
+                "pitch",
+                "pan"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "effect",
+            "value"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_change_effect"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "effect": {
+              "enum": [
+                "pitch",
+                "pan"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id"
+          ],
+          "properties": {
+            "op": {
+              "const": "sound_clear_effects"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "fn",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "op": {
+              "const": "curve"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "fn": {
+              "$ref": "#/$defs/val"
+            },
+            "from": {
+              "$ref": "#/$defs/num"
+            },
+            "to": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        }
+      ]
+    },
+    "val": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "maxLength": 1000
+        },
+        {
+          "$ref": "#/$defs/valueObject"
+        }
+      ]
+    },
+    "num": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/valueObject"
+        }
+      ]
+    },
+    "int": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "$ref": "#/$defs/valueObject"
+        }
+      ]
+    },
+    "varName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "valueObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "name"
+          ],
+          "properties": {
+            "v": {
+              "const": "var"
+            },
+            "name": {
+              "$ref": "#/$defs/varName"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "op",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "v": {
+              "const": "op"
+            },
+            "op": {
+              "enum": [
+                "add",
+                "sub",
+                "mul",
+                "div",
+                "mod",
+                "pow",
+                "min",
+                "max",
+                "gcd",
+                "lcm",
+                "percent",
+                "hypot",
+                "avg"
+              ]
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "b": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "v": {
+              "const": "random"
+            },
+            "from": {
+              "$ref": "#/$defs/val"
+            },
+            "to": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "a"
+          ],
+          "properties": {
+            "v": {
+              "const": "round"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "fn",
+            "a"
+          ],
+          "properties": {
+            "v": {
+              "const": "fn"
+            },
+            "fn": {
+              "enum": [
+                "abs",
+                "floor",
+                "ceil",
+                "sqrt",
+                "sin",
+                "cos",
+                "tan",
+                "ln",
+                "log",
+                "exp",
+                "pow10",
+                "sinr",
+                "cosr",
+                "tanr"
+              ]
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "a",
+            "b"
+          ],
+          "properties": {
+            "v": {
+              "const": "join"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "b": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "a"
+          ],
+          "properties": {
+            "v": {
+              "const": "length"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v"
+          ],
+          "properties": {
+            "v": {
+              "const": "timer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v"
+          ],
+          "properties": {
+            "v": {
+              "const": "battery"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v"
+          ],
+          "properties": {
+            "v": {
+              "const": "x"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "v",
+            "a",
+            "places"
+          ],
+          "properties": {
+            "v": {
+              "const": "round_to"
+            },
+            "a": {
+              "$ref": "#/$defs/val"
+            },
+            "places": {
+              "$ref": "#/$defs/val"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

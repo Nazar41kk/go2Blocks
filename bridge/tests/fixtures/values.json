@@ -1,0 +1,1254 @@
+[
+ {
+  "name": "number literal",
+  "value": 5,
+  "expect": 5
+ },
+ {
+  "name": "text literal",
+  "value": "hi",
+  "expect": "hi"
+ },
+ {
+  "name": "numeric text stays text",
+  "value": "7",
+  "expect": "7"
+ },
+ {
+  "name": "float",
+  "value": 2.5,
+  "expect": 2.5
+ },
+ {
+  "name": "add numbers",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": 2,
+   "b": 3
+  },
+  "expect": 5
+ },
+ {
+  "name": "add numeric texts",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "2",
+   "b": "3"
+  },
+  "expect": 5
+ },
+ {
+  "name": "add word is zero",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "abc",
+   "b": 4
+  },
+  "expect": 4
+ },
+ {
+  "name": "add empty text",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "",
+   "b": 4
+  },
+  "expect": 4
+ },
+ {
+  "name": "add text with spaces",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": " 5 ",
+   "b": 1
+  },
+  "expect": 6
+ },
+ {
+  "name": "hex is not a number",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "0x10",
+   "b": 1
+  },
+  "expect": 1
+ },
+ {
+  "name": "infinity text is zero",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "Infinity",
+   "b": 1
+  },
+  "expect": 1
+ },
+ {
+  "name": "nan text is zero",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": "NaN",
+   "b": 1
+  },
+  "expect": 1
+ },
+ {
+  "name": "exponent text",
+  "value": {
+   "v": "op",
+   "op": "mul",
+   "a": "1e2",
+   "b": 2
+  },
+  "expect": 200
+ },
+ {
+  "name": "subtract",
+  "value": {
+   "v": "op",
+   "op": "sub",
+   "a": 2,
+   "b": 5
+  },
+  "expect": -3
+ },
+ {
+  "name": "multiply",
+  "value": {
+   "v": "op",
+   "op": "mul",
+   "a": 4,
+   "b": 2.5
+  },
+  "expect": 10
+ },
+ {
+  "name": "divide",
+  "value": {
+   "v": "op",
+   "op": "div",
+   "a": 7,
+   "b": 2
+  },
+  "expect": 3.5
+ },
+ {
+  "name": "divide by zero is zero",
+  "value": {
+   "v": "op",
+   "op": "div",
+   "a": 5,
+   "b": 0
+  },
+  "expect": 0
+ },
+ {
+  "name": "mod positive",
+  "value": {
+   "v": "op",
+   "op": "mod",
+   "a": 7,
+   "b": 3
+  },
+  "expect": 1
+ },
+ {
+  "name": "mod negative dividend",
+  "value": {
+   "v": "op",
+   "op": "mod",
+   "a": -7,
+   "b": 3
+  },
+  "expect": 2
+ },
+ {
+  "name": "mod negative divisor",
+  "value": {
+   "v": "op",
+   "op": "mod",
+   "a": 7,
+   "b": -3
+  },
+  "expect": -2
+ },
+ {
+  "name": "mod by zero is zero",
+  "value": {
+   "v": "op",
+   "op": "mod",
+   "a": 5,
+   "b": 0
+  },
+  "expect": 0
+ },
+ {
+  "name": "pow",
+  "value": {
+   "v": "op",
+   "op": "pow",
+   "a": 2,
+   "b": 10
+  },
+  "expect": 1024
+ },
+ {
+  "name": "pow overflow is zero",
+  "value": {
+   "v": "op",
+   "op": "pow",
+   "a": 10,
+   "b": 400
+  },
+  "expect": 0
+ },
+ {
+  "name": "negative root is zero",
+  "value": {
+   "v": "op",
+   "op": "pow",
+   "a": -8,
+   "b": 0.5
+  },
+  "expect": 0
+ },
+ {
+  "name": "nested",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": {
+    "v": "op",
+    "op": "mul",
+    "a": 2,
+    "b": 3
+   },
+   "b": {
+    "v": "op",
+    "op": "sub",
+    "a": 10,
+    "b": 4
+   }
+  },
+  "expect": 12
+ },
+ {
+  "name": "abs",
+  "value": {
+   "v": "fn",
+   "fn": "abs",
+   "a": -3
+  },
+  "expect": 3
+ },
+ {
+  "name": "floor",
+  "value": {
+   "v": "fn",
+   "fn": "floor",
+   "a": 2.7
+  },
+  "expect": 2
+ },
+ {
+  "name": "ceil",
+  "value": {
+   "v": "fn",
+   "fn": "ceil",
+   "a": 2.1
+  },
+  "expect": 3
+ },
+ {
+  "name": "floor negative",
+  "value": {
+   "v": "fn",
+   "fn": "floor",
+   "a": -2.1
+  },
+  "expect": -3
+ },
+ {
+  "name": "sqrt",
+  "value": {
+   "v": "fn",
+   "fn": "sqrt",
+   "a": 16
+  },
+  "expect": 4
+ },
+ {
+  "name": "sqrt negative is zero",
+  "value": {
+   "v": "fn",
+   "fn": "sqrt",
+   "a": -1
+  },
+  "expect": 0
+ },
+ {
+  "name": "sin 90",
+  "value": {
+   "v": "fn",
+   "fn": "sin",
+   "a": 90
+  },
+  "expect": 1
+ },
+ {
+  "name": "cos 0",
+  "value": {
+   "v": "fn",
+   "fn": "cos",
+   "a": 0
+  },
+  "expect": 1
+ },
+ {
+  "name": "sin 30",
+  "value": {
+   "v": "fn",
+   "fn": "sin",
+   "a": 30
+  },
+  "expect": 0.5
+ },
+ {
+  "name": "tan 90 is zero",
+  "value": {
+   "v": "fn",
+   "fn": "tan",
+   "a": 90
+  },
+  "expect": 0
+ },
+ {
+  "name": "ln of zero is zero",
+  "value": {
+   "v": "fn",
+   "fn": "ln",
+   "a": 0
+  },
+  "expect": 0
+ },
+ {
+  "name": "ln e",
+  "value": {
+   "v": "fn",
+   "fn": "ln",
+   "a": 1
+  },
+  "expect": 0
+ },
+ {
+  "name": "log 100",
+  "value": {
+   "v": "fn",
+   "fn": "log",
+   "a": 100
+  },
+  "expect": 2
+ },
+ {
+  "name": "log negative is zero",
+  "value": {
+   "v": "fn",
+   "fn": "log",
+   "a": -5
+  },
+  "expect": 0
+ },
+ {
+  "name": "exp 0",
+  "value": {
+   "v": "fn",
+   "fn": "exp",
+   "a": 0
+  },
+  "expect": 1
+ },
+ {
+  "name": "pow10 3",
+  "value": {
+   "v": "fn",
+   "fn": "pow10",
+   "a": 3
+  },
+  "expect": 1000
+ },
+ {
+  "name": "exp overflow is zero",
+  "value": {
+   "v": "fn",
+   "fn": "exp",
+   "a": 1000
+  },
+  "expect": 0
+ },
+ {
+  "name": "round half up",
+  "value": {
+   "v": "round",
+   "a": 2.5
+  },
+  "expect": 3
+ },
+ {
+  "name": "round negative half",
+  "value": {
+   "v": "round",
+   "a": -2.5
+  },
+  "expect": -2
+ },
+ {
+  "name": "round down",
+  "value": {
+   "v": "round",
+   "a": 2.4
+  },
+  "expect": 2
+ },
+ {
+  "name": "round text",
+  "value": {
+   "v": "round",
+   "a": "3.6"
+  },
+  "expect": 4
+ },
+ {
+  "name": "random int low",
+  "value": {
+   "v": "random",
+   "from": 1,
+   "to": 6
+  },
+  "expect": 1,
+  "random": 0.0
+ },
+ {
+  "name": "random int mid",
+  "value": {
+   "v": "random",
+   "from": 1,
+   "to": 6
+  },
+  "expect": 4,
+  "random": 0.5
+ },
+ {
+  "name": "random int top",
+  "value": {
+   "v": "random",
+   "from": 1,
+   "to": 6
+  },
+  "expect": 6,
+  "random": 0.999
+ },
+ {
+  "name": "random swapped bounds",
+  "value": {
+   "v": "random",
+   "from": 6,
+   "to": 1
+  },
+  "expect": 4,
+  "random": 0.5
+ },
+ {
+  "name": "random decimal",
+  "value": {
+   "v": "random",
+   "from": 0,
+   "to": 1.5
+  },
+  "expect": 0.75,
+  "random": 0.5
+ },
+ {
+  "name": "random same",
+  "value": {
+   "v": "random",
+   "from": 3,
+   "to": 3
+  },
+  "expect": 3,
+  "random": 0.9
+ },
+ {
+  "name": "random negative",
+  "value": {
+   "v": "random",
+   "from": -5,
+   "to": 5
+  },
+  "expect": 0,
+  "random": 0.5
+ },
+ {
+  "name": "join text",
+  "value": {
+   "v": "join",
+   "a": "ab",
+   "b": "cd"
+  },
+  "expect": "abcd"
+ },
+ {
+  "name": "join number and text",
+  "value": {
+   "v": "join",
+   "a": "score ",
+   "b": 3
+  },
+  "expect": "score 3"
+ },
+ {
+  "name": "join whole float drops .0",
+  "value": {
+   "v": "join",
+   "a": {
+    "v": "op",
+    "op": "mul",
+    "a": 2,
+    "b": 1.5
+   },
+   "b": "!"
+  },
+  "expect": "3!"
+ },
+ {
+  "name": "join decimal",
+  "value": {
+   "v": "join",
+   "a": 2.5,
+   "b": "x"
+  },
+  "expect": "2.5x"
+ },
+ {
+  "name": "length",
+  "value": {
+   "v": "length",
+   "a": "hello"
+  },
+  "expect": 5
+ },
+ {
+  "name": "length of number",
+  "value": {
+   "v": "length",
+   "a": 12345
+  },
+  "expect": 5
+ },
+ {
+  "name": "length empty",
+  "value": {
+   "v": "length",
+   "a": ""
+  },
+  "expect": 0
+ },
+ {
+  "name": "variable set",
+  "value": {
+   "v": "var",
+   "name": "score"
+  },
+  "expect": 7,
+  "vars": {
+   "score": 7
+  }
+ },
+ {
+  "name": "variable unset is zero",
+  "value": {
+   "v": "var",
+   "name": "nope"
+  },
+  "expect": 0
+ },
+ {
+  "name": "variable text",
+  "value": {
+   "v": "var",
+   "name": "name"
+  },
+  "expect": "Rex",
+  "vars": {
+   "name": "Rex"
+  }
+ },
+ {
+  "name": "variable in math",
+  "value": {
+   "v": "op",
+   "op": "add",
+   "a": {
+    "v": "var",
+    "name": "a"
+   },
+   "b": {
+    "v": "var",
+    "name": "b"
+   }
+  },
+  "expect": 5,
+  "vars": {
+   "a": 2,
+   "b": 3
+  }
+ },
+ {
+  "name": "timer",
+  "value": {
+   "v": "timer"
+  },
+  "expect": 12.5,
+  "timer": 12.5
+ },
+ {
+  "name": "battery",
+  "value": {
+   "v": "battery"
+  },
+  "expect": 80,
+  "battery": 80
+ },
+ {
+  "name": "less",
+  "cond": {
+   "kind": "cmp",
+   "op": "lt",
+   "a": 2,
+   "b": 10
+  },
+  "expect": true
+ },
+ {
+  "name": "less text numbers",
+  "cond": {
+   "kind": "cmp",
+   "op": "lt",
+   "a": "2",
+   "b": "10"
+  },
+  "expect": true
+ },
+ {
+  "name": "greater",
+  "cond": {
+   "kind": "cmp",
+   "op": "gt",
+   "a": 2,
+   "b": 10
+  },
+  "expect": false
+ },
+ {
+  "name": "equal numbers",
+  "cond": {
+   "kind": "cmp",
+   "op": "eq",
+   "a": 2,
+   "b": "2.0"
+  },
+  "expect": true
+ },
+ {
+  "name": "equal text ignores case",
+  "cond": {
+   "kind": "cmp",
+   "op": "eq",
+   "a": "Hello",
+   "b": "hELLO"
+  },
+  "expect": true
+ },
+ {
+  "name": "equal text differs",
+  "cond": {
+   "kind": "cmp",
+   "op": "eq",
+   "a": "a",
+   "b": "b"
+  },
+  "expect": false
+ },
+ {
+  "name": "text compare orders",
+  "cond": {
+   "kind": "cmp",
+   "op": "lt",
+   "a": "apple",
+   "b": "banana"
+  },
+  "expect": true
+ },
+ {
+  "name": "mixed compares as text",
+  "cond": {
+   "kind": "cmp",
+   "op": "lt",
+   "a": "10",
+   "b": "9x"
+  },
+  "expect": true
+ },
+ {
+  "name": "empty equals empty",
+  "cond": {
+   "kind": "cmp",
+   "op": "eq",
+   "a": "",
+   "b": ""
+  },
+  "expect": true
+ },
+ {
+  "name": "zero is not empty text",
+  "cond": {
+   "kind": "cmp",
+   "op": "eq",
+   "a": 0,
+   "b": ""
+  },
+  "expect": false
+ },
+ {
+  "name": "and true",
+  "cond": {
+   "kind": "and",
+   "a": {
+    "kind": "bool",
+    "value": true
+   },
+   "b": {
+    "kind": "bool",
+    "value": true
+   }
+  },
+  "expect": true
+ },
+ {
+  "name": "and false",
+  "cond": {
+   "kind": "and",
+   "a": {
+    "kind": "bool",
+    "value": true
+   },
+   "b": {
+    "kind": "bool",
+    "value": false
+   }
+  },
+  "expect": false
+ },
+ {
+  "name": "or true",
+  "cond": {
+   "kind": "or",
+   "a": {
+    "kind": "bool",
+    "value": false
+   },
+   "b": {
+    "kind": "bool",
+    "value": true
+   }
+  },
+  "expect": true
+ },
+ {
+  "name": "contains",
+  "cond": {
+   "kind": "contains",
+   "a": "Hello World",
+   "b": "world"
+  },
+  "expect": true
+ },
+ {
+  "name": "contains not",
+  "cond": {
+   "kind": "contains",
+   "a": "abc",
+   "b": "d"
+  },
+  "expect": false
+ },
+ {
+  "name": "between inside",
+  "cond": {
+   "kind": "between",
+   "x": 5,
+   "lo": 1,
+   "hi": 10
+  },
+  "expect": true
+ },
+ {
+  "name": "between edge",
+  "cond": {
+   "kind": "between",
+   "x": 10,
+   "lo": 1,
+   "hi": 10
+  },
+  "expect": true
+ },
+ {
+  "name": "between outside",
+  "cond": {
+   "kind": "between",
+   "x": 11,
+   "lo": 1,
+   "hi": 10
+  },
+  "expect": false
+ },
+ {
+  "name": "between swapped",
+  "cond": {
+   "kind": "between",
+   "x": 5,
+   "lo": 10,
+   "hi": 1
+  },
+  "expect": true
+ },
+ {
+  "name": "variable compare",
+  "cond": {
+   "kind": "cmp",
+   "op": "gt",
+   "a": {
+    "v": "var",
+    "name": "score"
+   },
+   "b": 3
+  },
+  "expect": true,
+  "vars": {
+   "score": 5
+  }
+ },
+ {
+  "name": "x outside a curve is zero",
+  "value": {
+   "v": "x"
+  },
+  "expect": 0
+ },
+ {
+  "name": "x inside a curve",
+  "value": {
+   "v": "x"
+  },
+  "expect": 2.5,
+  "curve_x": 2.5
+ },
+ {
+  "name": "sin in radians",
+  "value": {
+   "v": "fn",
+   "fn": "sinr",
+   "a": {
+    "v": "op",
+    "op": "div",
+    "a": 3.141592653589793,
+    "b": 2
+   }
+  },
+  "expect": 1
+ },
+ {
+  "name": "cos in radians",
+  "value": {
+   "v": "fn",
+   "fn": "cosr",
+   "a": 0
+  },
+  "expect": 1
+ },
+ {
+  "name": "sin of x in radians",
+  "value": {
+   "v": "fn",
+   "fn": "sinr",
+   "a": {
+    "v": "x"
+   }
+  },
+  "expect": 0.8414709848078965,
+  "curve_x": 1
+ },
+ {
+  "name": "tan in radians",
+  "value": {
+   "v": "fn",
+   "fn": "tanr",
+   "a": 0.7853981633974483
+  },
+  "expect": 1
+ },
+ {
+  "name": "tan at a pole is zero",
+  "value": {
+   "v": "fn",
+   "fn": "tanr",
+   "a": 1.5707963267948966
+  },
+  "expect": 0
+ },
+ {
+  "name": "x squared",
+  "value": {
+   "v": "op",
+   "op": "mul",
+   "a": {
+    "v": "x"
+   },
+   "b": {
+    "v": "x"
+   }
+  },
+  "expect": 6.25,
+  "curve_x": 2.5
+ },
+ {
+  "name": "min",
+  "value": {
+   "v": "op",
+   "op": "min",
+   "a": 3,
+   "b": -2
+  },
+  "expect": -2
+ },
+ {
+  "name": "max",
+  "value": {
+   "v": "op",
+   "op": "max",
+   "a": 3,
+   "b": -2
+  },
+  "expect": 3
+ },
+ {
+  "name": "min of text numbers",
+  "value": {
+   "v": "op",
+   "op": "min",
+   "a": "10",
+   "b": "9"
+  },
+  "expect": 9
+ },
+ {
+  "name": "gcd 12 18",
+  "value": {
+   "v": "op",
+   "op": "gcd",
+   "a": 12,
+   "b": 18
+  },
+  "expect": 6
+ },
+ {
+  "name": "gcd with zero",
+  "value": {
+   "v": "op",
+   "op": "gcd",
+   "a": 0,
+   "b": 7
+  },
+  "expect": 7
+ },
+ {
+  "name": "gcd of zeros",
+  "value": {
+   "v": "op",
+   "op": "gcd",
+   "a": 0,
+   "b": 0
+  },
+  "expect": 0
+ },
+ {
+  "name": "gcd ignores sign",
+  "value": {
+   "v": "op",
+   "op": "gcd",
+   "a": -12,
+   "b": 18
+  },
+  "expect": 6
+ },
+ {
+  "name": "gcd rounds decimals",
+  "value": {
+   "v": "op",
+   "op": "gcd",
+   "a": 12.4,
+   "b": 17.6
+  },
+  "expect": 6
+ },
+ {
+  "name": "lcm 4 6",
+  "value": {
+   "v": "op",
+   "op": "lcm",
+   "a": 4,
+   "b": 6
+  },
+  "expect": 12
+ },
+ {
+  "name": "lcm with zero is zero",
+  "value": {
+   "v": "op",
+   "op": "lcm",
+   "a": 0,
+   "b": 6
+  },
+  "expect": 0
+ },
+ {
+  "name": "lcm 21 6",
+  "value": {
+   "v": "op",
+   "op": "lcm",
+   "a": 21,
+   "b": 6
+  },
+  "expect": 42
+ },
+ {
+  "name": "lcm too big is zero",
+  "value": {
+   "v": "op",
+   "op": "lcm",
+   "a": 999999999999,
+   "b": 999999999989
+  },
+  "expect": 0
+ },
+ {
+  "name": "percent of",
+  "value": {
+   "v": "op",
+   "op": "percent",
+   "a": 20,
+   "b": 150
+  },
+  "expect": 30
+ },
+ {
+  "name": "percent over 100",
+  "value": {
+   "v": "op",
+   "op": "percent",
+   "a": 150,
+   "b": 40
+  },
+  "expect": 60
+ },
+ {
+  "name": "percent of zero",
+  "value": {
+   "v": "op",
+   "op": "percent",
+   "a": 50,
+   "b": 0
+  },
+  "expect": 0
+ },
+ {
+  "name": "hypotenuse 3 4",
+  "value": {
+   "v": "op",
+   "op": "hypot",
+   "a": 3,
+   "b": 4
+  },
+  "expect": 5
+ },
+ {
+  "name": "hypotenuse negative legs",
+  "value": {
+   "v": "op",
+   "op": "hypot",
+   "a": -6,
+   "b": 8
+  },
+  "expect": 10
+ },
+ {
+  "name": "average",
+  "value": {
+   "v": "op",
+   "op": "avg",
+   "a": 3,
+   "b": 8
+  },
+  "expect": 5.5
+ },
+ {
+  "name": "round to tenths",
+  "value": {
+   "v": "round_to",
+   "a": 3.14159,
+   "places": 1
+  },
+  "expect": 3.1
+ },
+ {
+  "name": "round to hundredths",
+  "value": {
+   "v": "round_to",
+   "a": 2.675,
+   "places": 2
+  },
+  "expect": 2.68
+ },
+ {
+  "name": "round to whole",
+  "value": {
+   "v": "round_to",
+   "a": 2.5,
+   "places": 0
+  },
+  "expect": 3
+ },
+ {
+  "name": "round to tens",
+  "value": {
+   "v": "round_to",
+   "a": 347,
+   "places": -1
+  },
+  "expect": 350
+ },
+ {
+  "name": "round to hundreds",
+  "value": {
+   "v": "round_to",
+   "a": 347,
+   "places": -2
+  },
+  "expect": 300
+ },
+ {
+  "name": "round to tens half up",
+  "value": {
+   "v": "round_to",
+   "a": 345,
+   "places": -1
+  },
+  "expect": 350
+ },
+ {
+  "name": "round negative half",
+  "value": {
+   "v": "round_to",
+   "a": -2.5,
+   "places": 0
+  },
+  "expect": -2
+ },
+ {
+  "name": "places are limited",
+  "value": {
+   "v": "round_to",
+   "a": 1.23456789,
+   "places": 50
+  },
+  "expect": 1.234568
+ },
+ {
+  "name": "divisible yes",
+  "cond": {
+   "kind": "divisible",
+   "a": 12,
+   "b": 4
+  },
+  "expect": true
+ },
+ {
+  "name": "divisible no",
+  "cond": {
+   "kind": "divisible",
+   "a": 13,
+   "b": 4
+  },
+  "expect": false
+ },
+ {
+  "name": "divisible by zero is no",
+  "cond": {
+   "kind": "divisible",
+   "a": 5,
+   "b": 0
+  },
+  "expect": false
+ },
+ {
+  "name": "even",
+  "cond": {
+   "kind": "divisible",
+   "a": 10,
+   "b": 2
+  },
+  "expect": true
+ },
+ {
+  "name": "odd is not even",
+  "cond": {
+   "kind": "divisible",
+   "a": 7,
+   "b": 2
+  },
+  "expect": false
+ },
+ {
+  "name": "negative divisible",
+  "cond": {
+   "kind": "divisible",
+   "a": -12,
+   "b": 4
+  },
+  "expect": true
+ },
+ {
+  "name": "decimals are not divisible",
+  "cond": {
+   "kind": "divisible",
+   "a": 12.5,
+   "b": 5
+  },
+  "expect": false
+ },
+ {
+  "name": "zero is divisible",
+  "cond": {
+   "kind": "divisible",
+   "a": 0,
+   "b": 7
+  },
+  "expect": true
+ }
+]

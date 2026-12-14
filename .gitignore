@@ -3,3 +3,8 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 build/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+bridge/.venv/
