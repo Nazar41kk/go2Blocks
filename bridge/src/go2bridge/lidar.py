@@ -100,14 +100,17 @@ def _occupied(m: VoxelMap, ix: int, iy: int, iz: int) -> bool:
 
 
 def distance_ahead(m: VoxelMap, pose: Pose, max_range: float = config.LIDAR_MAX_RANGE_M) -> float:
-    """How far ahead of the robot the nearest thing is, in metres: inf if nothing within
-    `max_range`. Only what is in the corridor counts (config.LIDAR_*)."""
+    """How far ahead of the robot's nose the nearest thing is, in metres: inf if nothing within
+    `max_range`. Only what is in the corridor counts (config.LIDAR_*), and a slab of it counts
+    when it holds a few set voxels, not one. Against the cable's real point cloud: within about
+    5 cm, on the near side."""
     step = m.resolution
     c, s = math.cos(pose.yaw), math.sin(pose.yaw)
     z_low = max(pose.z - config.LIDAR_BELOW_M, config.LIDAR_FLOOR_M)
     z_high = pose.z + config.LIDAR_ABOVE_M
     f = 0.0
     while f <= max_range + config.LIDAR_FRONT_OFFSET_M:
+        n = 0
         l = -config.LIDAR_HALF_WIDTH_M
         while l <= config.LIDAR_HALF_WIDTH_M + 1e-9:
             wx, wy = pose.x + f * c - l * s, pose.y + f * s + l * c
@@ -116,8 +119,10 @@ def distance_ahead(m: VoxelMap, pose: Pose, max_range: float = config.LIDAR_MAX_
             z = z_low
             while z <= z_high:
                 if _occupied(m, ix, iy, math.floor((z - m.origin[2]) / step)):
-                    return max(0.0, f - config.LIDAR_FRONT_OFFSET_M)
+                    n += 1
                 z += step
             l += step
+        if n >= config.LIDAR_MIN_VOXELS:
+            return max(0.0, f - config.LIDAR_FRONT_OFFSET_M)
         f += step
     return math.inf

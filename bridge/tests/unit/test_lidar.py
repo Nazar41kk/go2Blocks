@@ -3,7 +3,7 @@ import json
 import math
 from pathlib import Path
 
-from go2bridge import lidar
+from go2bridge import config, lidar
 from go2bridge.lidar import Pose, VoxelMap
 
 
@@ -37,10 +37,11 @@ def test_lz4_with_a_repeating_match():
 
 
 def test_the_nearest_thing_ahead_is_the_walls_distance():
-    assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0, 0, 0.32, 0)) - 0.8) < 0.1
+    nose = config.LIDAR_FRONT_OFFSET_M      # the distance is from the robot's nose, not the pose
+    assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0, 0, 0.32, 0)) - (0.8 - nose)) < 0.1
     assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0, 0.32, math.pi)) == math.inf
     assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0, 0.32, math.pi / 2)) == math.inf
-    assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0.3, 0, 0.32, 0)) - 0.5) < 0.1
+    assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0.3, 0, 0.32, 0)) - (0.5 - nose)) < 0.1
     assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0.9, 0.32, 0)) == math.inf   # beside it
 
 
@@ -55,11 +56,32 @@ def test_the_floor_does_not_count():
     assert lidar.distance_ahead(floor, Pose(0, 0, 0.32, 0)) == math.inf
 
 
-def test_a_real_frame_the_robot_facing_a_wall_046_m_away():
-    f = json.loads((Path(__file__).parent.parent / "fixtures" / "lidar_wall.json").read_text())
+def test_a_stray_voxel_is_not_an_obstacle_a_few_together_are():
+    m = wall_map(0.8)
+    bits = bytearray(len(m.bits))
+
+    def set_voxel(ix, iy, iz):
+        index = (iz * 40 + iy) * 40 + ix
+        bits[index >> 3] |= 1 << (7 - (index & 7))
+
+    set_voxel(30, 20, 15)
+    stray = VoxelMap(m.origin, m.resolution, m.width, bytes(bits))
+    assert lidar.distance_ahead(stray, Pose(0.01, 0.01, 0.32, 0)) == math.inf
+    set_voxel(30, 21, 15)
+    set_voxel(30, 19, 16)
+    few = VoxelMap(m.origin, m.resolution, m.width, bytes(bits))
+    assert abs(lidar.distance_ahead(few, Pose(0.01, 0.01, 0.32, 0)) - (0.49 - config.LIDAR_FRONT_OFFSET_M)) < 0.1
+
+
+def _frame(name):
+    f = json.loads((Path(__file__).parent.parent / "fixtures" / name).read_text())
     v = dict(f["voxel_map"], data=base64.b64decode(f["voxel_map"]["data_b64"]))
-    d = lidar.distance_ahead(lidar.parse_voxel_map(v), lidar.parse_pose(f["pose"]))
-    assert 0.35 < d < 0.55
+    return lidar.distance_ahead(lidar.parse_voxel_map(v), lidar.parse_pose(f["pose"]))
+
+
+def test_real_frames_a_wall_23_cm_from_the_camera_and_an_earlier_one():
+    assert 0.15 < _frame("lidar_wall_23cm.json") < 0.26     # tape measure: 0.23 m; near side
+    assert 0.08 < _frame("lidar_wall.json") < 0.22          # the cloud put it 0.16 m from the nose
 
 
 def test_garbage_is_not_a_map():
