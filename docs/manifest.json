@@ -1,5 +1,5 @@
 {
- "version": "856544701ee4",
+ "version": "837888c76b0c",
  "minShell": 1,
  "files": [
   {
@@ -178,9 +178,9 @@
    "size": 18796
   },
   {
-   "path": "assets/index-DOmChrN2.js",
-   "sha256": "d24de2ce99999a4f4b3c724f9cbe859ce7bb6f323206d5dace75f4de7c4e3f69",
-   "size": 1012957
+   "path": "assets/index-D0LbAgKT.js",
+   "sha256": "25321532279603fd307318ebd0cab9a9c21a70d36f623427cde68326f681b97f",
+   "size": 1013254
   },
   {
    "path": "assets/logoAPP-BINh9CmO.png",
@@ -204,12 +204,12 @@
   },
   {
    "path": "index.html",
-   "sha256": "0c886331585ecf0ada8fdede2899354d09dbebbb125300161c1376e97be4be3f",
+   "sha256": "09207901b10dbf8695914dc78f5ff616fb15944ad39c56d5efca955cb8d485bd",
    "size": 6104
   },
   {
    "path": "version.json",
-   "sha256": "a0e0c4b47c7eb64705944448c0366cd5a1d63b5a1218d70659ecc34685585162",
+   "sha256": "0e831026edaebb1a89177837576aeae43e4e155c4346eeff887cf59c9af14e28",
    "size": 62
   }
  ]

@@ -281,7 +281,8 @@ class Hub:
             status, reason = "failed", "internal_error"
         finally:
             await driver.stop()
-            await self.sounds.stop()            # sounds end with the program, like SPIKE's
+            if status != "finished":           # like Scratch: a sound plays out when the program
+                await self.sounds.stop()        # finishes; the stop sign (or a failed run) cuts it
             await self.broadcast({"type": "run_ended", "runId": run_id,
                                   "status": status, "reason": reason})
 
