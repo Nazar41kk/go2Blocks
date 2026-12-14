@@ -1,5 +1,5 @@
 {
- "version": "cda23943a7c7",
+ "version": "61e77046735d",
  "minShell": 1,
  "files": [
   {
@@ -173,14 +173,14 @@
    "size": 9327
   },
   {
-   "path": "assets/index-BGaZ0ylo.js",
-   "sha256": "adce037464121012e66106538425ce7c7451086f02c017c2f8c84df1a53f9120",
-   "size": 1014203
-  },
-  {
    "path": "assets/index-DPp9Pysh.css",
    "sha256": "1a7e077fee4f831d8d22e37fa2f0451a5ba0d9be3795a695dbd57672ecc09e43",
    "size": 18890
+  },
+  {
+   "path": "assets/index-wJXK6Lh_.js",
+   "sha256": "e060ac939c40bfb58d461fe6bc63a70663dd54afcccaa0151b492ee51c16ad33",
+   "size": 1014300
   },
   {
    "path": "assets/logoAPP-BINh9CmO.png",
@@ -204,12 +204,12 @@
   },
   {
    "path": "index.html",
-   "sha256": "6d4d105f2397d7b61c3936e8be0a0406f7c222a5a8f52485c8cf72a24b91cf34",
+   "sha256": "066e1813407836d6b7aae8c1dc1516290da91be4ee0373e1a0891a880b124a9c",
    "size": 6104
   },
   {
    "path": "version.json",
-   "sha256": "50c0d317e8b5aab3e235dd8986a29be4b2f329afc3849ec8919da769b74e1c90",
+   "sha256": "465299c3809c394d9b1808976f5d6587aacb2cfaf328d3cfea52bb906b937243",
    "size": 62
   }
  ]
