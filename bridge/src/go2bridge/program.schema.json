@@ -304,6 +304,35 @@
             "op",
             "id",
             "direction",
+            "cond"
+          ],
+          "properties": {
+            "op": {
+              "const": "walk_until"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "direction": {
+              "enum": [
+                "forward",
+                "backward",
+                "left",
+                "right"
+              ]
+            },
+            "cond": {
+              "$ref": "#/$defs/cond"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "id",
+            "direction",
             "degrees"
           ],
           "properties": {

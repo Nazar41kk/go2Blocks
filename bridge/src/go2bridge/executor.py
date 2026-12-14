@@ -273,6 +273,8 @@ class Executor:
                 await self._act(self.driver.set_lights, before)
         elif op == "photo":
             await self._photo(s["id"])
+        elif op == "walk_until":
+            await self.walk_until(s["direction"], s["cond"])
         elif op == "circle":
             await self.circle(s["direction"])
         elif op == "curve":
@@ -410,6 +412,23 @@ class Executor:
             raise RunEnded("failed", e.reason) from e
 
     # --- closed-loop moves (research.md R7) ------------------------------------------
+    async def walk_until(self, direction: str, cond: dict) -> MoveResult:
+        """Walk until the check is true (or WALK_UNTIL_MAX_M, whichever comes first)."""
+        await self._ensure_standing()
+        await self._ensure_style()
+        forward, side, _ = STYLES[self.style].speeds
+        ax, ay = _MOVE_AXES[direction]
+        vx, vy = ax * forward, ay * side
+        cal = self.driver.calibration.get(direction)
+        x0, y0, _ = self._start_odometry()
+
+        def progress(o: Odom) -> float:
+            return math.hypot(o[0] - x0, o[1] - y0)
+
+        return await self._drive(direction, (vx, vy, 0.0), math.hypot(vx, vy),
+                                 config.WALK_UNTIL_MAX_M / cal.scale, cal.stop_lag, progress,
+                                 until=lambda: self._test(cond))
+
     async def move(self, direction: str, distance: float) -> MoveResult:
         """Walk `distance` real metres forward, backward, left or right."""
         await self._ensure_standing()
@@ -549,7 +568,8 @@ class Executor:
 
     async def _drive(self, kind: str, cmd: tuple[float, float, float], speed: float,
                      target: float, stop_lag: float, progress: Callable[[Odom], float],
-                     steer: Callable[[], tuple[float, float, float]] | None = None) -> MoveResult:
+                     steer: Callable[[], tuple[float, float, float]] | None = None,
+                     until: Callable[[], Awaitable[bool]] | None = None) -> MoveResult:
         """Stream Move() at CONTROL_HZ until odometry shows the target is reached.
 
         - Stops early by the distance the robot coasts after it is told to stop (speed x
@@ -596,6 +616,8 @@ class Executor:
                 bad_since = None
                 p = progress(o)
                 v = _measured_speed(recent, t, p, speed)
+                if until is not None and await until():
+                    break                       # the check came true: stop here
                 if started_at is None and p >= 0.1 * speed:
                     started_at = t
                 remaining = target - v * stop_lag - p    # still to go before stopping

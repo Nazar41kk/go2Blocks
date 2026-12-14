@@ -2,6 +2,7 @@
 
 # Movement
 STEP_METERS = 0.25          # one "step" block unit
+WALK_UNTIL_MAX_M = 3.0      # "walk ... until": stops here if the check never comes true
 SPEED_FORWARD = 0.3         # m/s, below MAX_VX
 SPEED_SIDE = 0.2            # m/s, below MAX_VY
 SPEED_YAW = 0.8             # rad/s, below MAX_VYAW
@@ -50,7 +51,7 @@ CAL_STOP_LAG_RANGE = (0.0, 0.6)     # seconds
 
 # Parameter clamps: (op, field) -> (min, max)
 LIMITS: dict[tuple[str, str], tuple[float, float]] = {
-    ("move", "steps"): (1, 8),
+    ("move", "steps"): (0.04, 8),   # steps; a cm or m value is turned into steps by the editor (1 cm = 0.04)
     ("turn", "degrees"): (15, 360),
     ("wait", "seconds"): (0.1, 10),
     ("repeat", "times"): (1, 20),

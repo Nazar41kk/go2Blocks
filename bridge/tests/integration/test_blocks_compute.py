@@ -167,3 +167,24 @@ def test_bad_programs_are_refused_by_the_schema():
                 {"op": "if", "id": "i", "cond": {"kind": "cmp", "op": "ge", "a": 1, "b": 2}, "body": []}):
         with pytest.raises(ProgramError):
             prepare(prog(bad))
+
+
+async def test_walk_until_stops_where_the_check_comes_true_and_at_3_m_otherwise():
+    until = lambda cond: {"op": "walk_until", "id": "w", "direction": "forward", "cond": cond}
+    calls = [0]
+
+    def rnd():
+        calls[0] += 1
+        return 0.1 if calls[0] > 30 else 0.9
+
+    robot = MockDriver(virtual_time=True, pose="standing")
+    await run(prog(until({"kind": "chance", "percent": 50})), robot=robot, rnd=rnd)
+    await robot.sleep(1)
+    robot.odometry()
+    assert 0.1 < robot.x < 1.5
+    robot = MockDriver(virtual_time=True, pose="standing")
+    await run(prog(until({"kind": "bool", "value": False})), robot=robot)
+    await robot.sleep(1)
+    robot.odometry()
+    assert abs(robot.x - 3.0) < 0.1
+
