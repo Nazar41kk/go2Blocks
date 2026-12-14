@@ -10,6 +10,7 @@ LIDAR_ABOVE_M = 0.15            # ...to this far above it (standing: 12 cm to 47
 LIDAR_FLOOR_M = 0.12            # never lower than this above the floor, or the floor itself would count
 LIDAR_FRONT_OFFSET_M = 0.3      # from the pose the lidar reports (the body's middle) to the robot's nose. One tape measure, 2026-12-14: the camera 23 cm from a wall, the cloud's wall 0.53-0.55 m from the pose
 LIDAR_MIN_VOXELS = 3            # a 5 cm slab of the corridor needs this many set voxels to count: single stray ones are noise
+LIDAR_CONFIRM_S = 0.4           # something ahead must stay there this long before the check is true: someone running across does not count
 LIDAR_FRESH_S = 1.5             # a map or pose older than this is not used
 LIDAR_WAIT_S = 4.0              # wait this long for the first map after switching the lidar on
 WALK_UNTIL_MAX_M = 3.0      # "walk ... until": stops here if the check never comes true

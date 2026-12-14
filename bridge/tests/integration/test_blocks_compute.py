@@ -1,5 +1,7 @@
 """Variables, operators and sound blocks in the executor (the iPad core has the same tests)."""
 
+import math
+
 import pytest
 
 from go2bridge import config
@@ -187,4 +189,54 @@ async def test_walk_until_stops_where_the_check_comes_true_and_at_3_m_otherwise(
     await robot.sleep(1)
     robot.odometry()
     assert abs(robot.x - 3.0) < 0.1
+
+
+class _LidarRobot(MockDriver):
+    near = staticmethod(lambda t: False)
+
+    async def obstacle_ahead(self):
+        return 0.5 if self.near(self.now()) else math.inf
+
+
+async def _ran_inside(robot, within=1):
+    events = []
+
+    async def emit(e):
+        events.append(e)
+
+    ex = Executor(robot, emit, "r", 300, None, True, None)
+    program = prog({"op": "if", "id": "i", "cond": {"kind": "obstacle_ahead", "meters": within},
+                    "body": [{"op": "wait", "id": "inside", "seconds": 0.1}]})
+    await ex.run(prepare(program)[0])
+    return "inside" in [e["blockId"] for e in events if e["type"] == "block_started"]
+
+
+async def test_something_ahead_must_stay_there_to_count():
+    stays = _LidarRobot(virtual_time=True, pose="standing")
+    stays.near = lambda t: True
+    assert await _ran_inside(stays) is True
+    runs_across = _LidarRobot(virtual_time=True, pose="standing")
+    t0 = runs_across.now()
+    runs_across.near = lambda t: t - t0 < 0.25          # there for 0.25 s only
+    assert await _ran_inside(runs_across) is False
+    far = _LidarRobot(virtual_time=True, pose="standing")
+    far.near = lambda t: True                            # 0.5 m
+    assert await _ran_inside(far, within=0.3) is False
+
+
+async def test_walk_until_something_ahead_stops_for_one_that_stays_not_for_one_that_runs_across():
+    walk = prog({"op": "walk_until", "id": "w", "direction": "forward",
+                 "cond": {"kind": "obstacle_ahead", "meters": 1}})
+    stays = _LidarRobot(virtual_time=True, pose="standing")
+    t0 = stays.now()
+    stays.near = lambda t: t - t0 > 1.0
+    await run(walk, robot=stays)
+    stays.odometry()
+    assert 0.2 < stays.x < 1.0
+    crosses = _LidarRobot(virtual_time=True, pose="standing")
+    c0 = crosses.now()
+    crosses.near = lambda t: 1.0 < t - c0 < 1.2
+    await run(walk, robot=crosses)
+    crosses.odometry()
+    assert crosses.x > 2.5
 

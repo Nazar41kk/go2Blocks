@@ -1,5 +1,5 @@
 {
- "version": "ec5b23d74a94",
+ "version": "9dfcb51b3360",
  "minShell": 1,
  "files": [
   {
@@ -173,9 +173,9 @@
    "size": 9327
   },
   {
-   "path": "assets/index-CbFTiY9O.js",
-   "sha256": "f959954e5dffc385be6595a8d0dc1ff4d77994d0ddc81ff04b9b7c7300cfffbe",
-   "size": 1023125
+   "path": "assets/index-BQcglQ_-.js",
+   "sha256": "09fae25865eb754d359205549c4916ebda32f46c15c223ca79d81649c8cd88c4",
+   "size": 1023564
   },
   {
    "path": "assets/index-D1JjEg9u.css",
@@ -204,12 +204,12 @@
   },
   {
    "path": "index.html",
-   "sha256": "3701e7fc7ef8a7cc041847d96620cbebedaebdbd761622cde9e79c3c6194af6a",
+   "sha256": "0bfcdb36a761346254a70df7d5b4eece3c644cd70b39851a483941484962b688",
    "size": 6104
   },
   {
    "path": "version.json",
-   "sha256": "17dd02f58951cb820eabfc7c60f53276f68a17bf06426b9a32bb83e766c0b41b",
+   "sha256": "e1c2d7bafba4d2c00f158e31303f11277d76f7fe2e81472499c09927c345c827",
    "size": 62
   }
  ]

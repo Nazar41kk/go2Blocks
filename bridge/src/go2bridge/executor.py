@@ -93,6 +93,7 @@ class Executor:
         # stop: the run ends instead of standing the robot up again.
         self._may_stand = driver.status().pose in _DOWN
         self._armed = False     # robot seen standing since the last pose change / trick
+        self._near_since: float | None = None   # "something ahead" while walking: since when
         self._seen: list[str] | None = None     # colours the camera saw at the last check
         self.sounds = sounds
         self._variables: dict = {}
@@ -344,12 +345,17 @@ class Executor:
         if kind == "sees_color":
             return cond["color"] in await self._look()
         if kind == "obstacle_ahead":
-            within = min(config.LIDAR_MAX_RANGE_M,
-                         max(0.1, values.to_num(values.evaluate(cond["meters"], self.scope))))
-            d = await self.driver.obstacle_ahead()
-            if d is None:
-                raise RunEnded("failed", "no_lidar")       # no map: do not guess
-            return d <= within
+            # It must stay there for LIDAR_CONFIRM_S: someone running across the robot's path
+            # is not an obstacle.
+            if not await self._near_now(cond):
+                return False
+            end = self.driver.now() + config.LIDAR_CONFIRM_S
+            while self.driver.now() < end:
+                await self.driver.sleep(0.1)
+                self._check()
+                if not await self._near_now(cond):
+                    return False
+            return True
         if kind == "and":
             return await self._test(cond["a"]) and await self._test(cond["b"])
         if kind == "or":
@@ -422,6 +428,26 @@ class Executor:
             raise RunEnded("failed", e.reason) from e
 
     # --- closed-loop moves (research.md R7) ------------------------------------------
+    async def _near_now(self, cond: dict) -> bool:
+        """Is something within the distance of a "something ahead" check right now (one look)?"""
+        within = min(config.LIDAR_MAX_RANGE_M,
+                     max(0.1, values.to_num(values.evaluate(cond["meters"], self.scope))))
+        d = await self.driver.obstacle_ahead()
+        if d is None:
+            raise RunEnded("failed", "no_lidar")           # no map: do not guess
+        return d <= within
+
+    async def _near_held(self, cond: dict) -> bool:
+        """The same check while the robot walks: it must not pause the walk, so it does not
+        wait. True once something has been there for LIDAR_CONFIRM_S without a break."""
+        if not await self._near_now(cond):
+            self._near_since = None
+            return False
+        t = self.driver.now()
+        if self._near_since is None:
+            self._near_since = t
+        return t - self._near_since >= config.LIDAR_CONFIRM_S
+
     async def walk_until(self, direction: str, cond: dict) -> MoveResult:
         """Walk until the check is true (or WALK_UNTIL_MAX_M, whichever comes first)."""
         await self._ensure_standing()
@@ -431,13 +457,15 @@ class Executor:
         vx, vy = ax * forward, ay * side
         cal = self.driver.calibration.get(direction)
         x0, y0, _ = self._start_odometry()
+        self._near_since = None
 
         def progress(o: Odom) -> float:
             return math.hypot(o[0] - x0, o[1] - y0)
 
         return await self._drive(direction, (vx, vy, 0.0), math.hypot(vx, vy),
                                  config.WALK_UNTIL_MAX_M / cal.scale, cal.stop_lag, progress,
-                                 until=lambda: self._test(cond))
+                                 until=(lambda: self._near_held(cond)) if cond.get("kind") == "obstacle_ahead"
+                                 else (lambda: self._test(cond)))
 
     async def move(self, direction: str, distance: float) -> MoveResult:
         """Walk `distance` real metres forward, backward, left or right."""
