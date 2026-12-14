@@ -3,7 +3,7 @@
 ("rt/utlidar/robot_pose"). The map is a bitmap of 5 cm voxels, LZ4-compressed; its layout was
 found by laying it over the real point cloud the robot sends on the cable (98 % of the points
 fell in set voxels): bits most-significant first, z the slowest axis, then y, then x.
-"Something ahead" looks in a corridor straight in front of the robot, at body height, so the
+"Something ahead" looks in a thin beam straight in front of the robot, at body height, so the
 floor and things above the robot do not count. Port: ui/src/core/lidar.ts (keep in step)."""
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ def _occupied(m: VoxelMap, ix: int, iy: int, iz: int) -> bool:
 
 def distance_ahead(m: VoxelMap, pose: Pose, max_range: float = config.LIDAR_MAX_RANGE_M) -> float:
     """How far ahead of the robot's nose the nearest thing is, in metres: inf if nothing within
-    `max_range`. Only what is in the corridor counts (config.LIDAR_*), and a slab of it counts
+    `max_range`. Only what is in the beam counts (config.LIDAR_*), and a slab of it counts
     when it holds a few set voxels, not one. Against the cable's real point cloud: within about
     5 cm, on the near side."""
     step = m.resolution

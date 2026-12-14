@@ -43,6 +43,8 @@ def test_the_nearest_thing_ahead_is_the_walls_distance():
     assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0, 0.32, math.pi / 2)) == math.inf
     assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0.3, 0, 0.32, 0)) - (0.5 - nose)) < 0.1
     assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0.9, 0.32, 0)) == math.inf   # beside it
+    assert lidar.distance_ahead(wall_map(0.8), Pose(0, 0.7, 0.32, 0)) == math.inf   # 0.2 m past its end: not in the beam
+    assert abs(lidar.distance_ahead(wall_map(0.8), Pose(0, 0.4, 0.32, 0)) - 0.5) < 0.1   # the beam hits its end
 
 
 def test_the_floor_does_not_count():

@@ -2,9 +2,9 @@
 
 # Movement
 STEP_METERS = 0.25          # one "step" block unit
-# The lidar's "something ahead" corridor (lidar.py): in front of the robot, at body height.
+# The lidar's "something ahead" beam (lidar.py): straight in front of the robot, at body height.
 LIDAR_MAX_RANGE_M = 3.0         # the map reaches about 3.2 m
-LIDAR_HALF_WIDTH_M = 0.25       # the corridor is this far to each side (the robot is about 0.3 m wide)
+LIDAR_HALF_WIDTH_M = 0.05       # a thin beam from the middle of the robot: this far to each side (10 cm in all), so someone standing a little to the side does not count
 LIDAR_BELOW_M = 0.2             # from this far below the robot's body...
 LIDAR_ABOVE_M = 0.15            # ...to this far above it (standing: 12 cm to 47 cm above the floor)
 LIDAR_FLOOR_M = 0.12            # never lower than this above the floor, or the floor itself would count
