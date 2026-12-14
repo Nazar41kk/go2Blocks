@@ -1,5 +1,5 @@
 {
- "version": "2e1d12d813d1",
+ "version": "ac5203a6428c",
  "minShell": 1,
  "files": [
   {
@@ -173,14 +173,14 @@
    "size": 8391
   },
   {
+   "path": "assets/index-BoKnzv42.js",
+   "sha256": "695f6a3d7c1e5599093fddb1c98ba61859b89d4f80102740cefb72ce6c98687a",
+   "size": 1003796
+  },
+  {
    "path": "assets/index-CMCY1fKK.css",
    "sha256": "6e54b89afeb96c91f46224d7eb7511f0615bed677a29d54b3215ef64390a519c",
    "size": 18796
-  },
-  {
-   "path": "assets/index-DGbrNp-D.js",
-   "sha256": "6e82d7f26b705fe43c401e65fe55b528ea0d191a5dabf4bb0f7884dc7941a02f",
-   "size": 1003268
   },
   {
    "path": "assets/logoAPP-BINh9CmO.png",
@@ -204,12 +204,12 @@
   },
   {
    "path": "index.html",
-   "sha256": "89f3bdcec587e288d70b3412d0c184c88584e53fd81584084c430212598dba7f",
+   "sha256": "9fc8745656bd3c0dec5a25ea83bb4672121f8c1e6a77a3fe3345d8e86fc2318a",
    "size": 6104
   },
   {
    "path": "version.json",
-   "sha256": "1439efb83399e27061e633b523db35f02dafeb4a366ffe6e8e9c9a0af057bac8",
+   "sha256": "992e02690c97b82d4089a4db7b33c3d2faec5fb8c3d2faaab6033701c5ea85d7",
    "size": 62
   }
  ]
