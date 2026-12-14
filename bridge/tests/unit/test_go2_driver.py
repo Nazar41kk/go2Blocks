@@ -735,7 +735,7 @@ def test_music_goes_over_the_webrtc_link_on_the_cable_and_falls_back_to_dds(driv
     assert driver._audio is dds and driver._audio_link is None
 
 
-def test_a_silent_robot_speaker_is_raised_but_a_chosen_volume_stays(driver):
+def test_the_robot_speaker_is_put_at_full_volume_unless_it_is_full_already(driver):
     class Vui:
         def __init__(self, volume, code=0):
             self.volume, self.code, self.set = volume, code, []
@@ -748,13 +748,13 @@ def test_a_silent_robot_speaker_is_raised_but_a_chosen_volume_stays(driver):
             return 0
 
     connected(driver)
-    for start, expected in ((0, [DEFAULT_ROBOT_VOLUME]), (3, []), (10, [])):
+    for start, expected in ((0, [DEFAULT_ROBOT_VOLUME]), (3, [DEFAULT_ROBOT_VOLUME]), (10, [])):
         driver._vui = Vui(start)
         asyncio.run(driver._ensure_robot_volume())
         assert driver._vui.set == expected
-    driver._vui = Vui(None, code=3102)              # the robot did not answer: touch nothing
+    driver._vui = Vui(None, code=3102)              # unreadable: set it (it may be 0)
     asyncio.run(driver._ensure_robot_volume())
-    assert driver._vui.set == []
+    assert driver._vui.set == [DEFAULT_ROBOT_VOLUME]
 
 
 def test_slow_mode_shares_the_walking_gait_but_not_its_name(driver):

@@ -60,9 +60,10 @@ POSE_SECONDS = {"stand_up": 1.5, "lie_down": 1.5, "sit": 2.5, "rise": 1.5, "reco
 AUDIO_LIST, AUDIO_PLAY, AUDIO_PAUSE, AUDIO_SET_MODE = 1001, 1002, 1003, 1007
 AUDIO_DELETE, AUDIO_GET_MODE, AUDIO_UPLOAD = 1009, 1010, 2001
 UPLOAD_PIECE = 61440        # base64 characters per upload request (the robot took 61440)
-# The robot's own speaker volume (VUI, 0-10). A robot left at 0 plays the dances' music in
-# silence with no error (seen 2026-12-14): at connect, 0 is raised to this.
-DEFAULT_ROBOT_VOLUME = 6
+# The robot's own speaker volume (VUI, 0-10): full from the start. A robot left at 0 plays the
+# dances' music in silence with no error (seen 2026-12-14). The robot beeps at every volume it
+# is given, so at connect the volume is set only when it is not full already.
+DEFAULT_ROBOT_VOLUME = 10
 MODE_SETTLE_S = {"ai": 10.0, "normal": 5.0}
 MODE_SWITCH_TIMEOUT_S = 20.0    # the motion switcher must report the new mode by then
 MODE_POLL_S = 0.5
@@ -647,18 +648,15 @@ class Go2SdkDriver(RobotDriver):
         self._start_music_upload()
 
     async def _ensure_robot_volume(self) -> None:
-        """A robot whose speaker is at volume 0 plays the music silently: raise it to
-        DEFAULT_ROBOT_VOLUME. Any other volume is the user's choice and stays."""
+        """The robot's speaker at full volume (DEFAULT_ROBOT_VOLUME), set only if it is not."""
         try:
             code, volume = await asyncio.to_thread(self._vui.GetVolume)
-            if code != 0 or not isinstance(volume, int):
-                log.info("Robot volume: GetVolume answered %s, %s", code, volume)
-                return
-            if volume > 0:
+            if code == 0 and volume == DEFAULT_ROBOT_VOLUME:
                 log.info("Robot volume: %s", volume)
                 return
             code = await asyncio.to_thread(self._vui.SetVolume, DEFAULT_ROBOT_VOLUME)
-            log.info("Robot volume was 0 (silent): set to %s, answered %s", DEFAULT_ROBOT_VOLUME, code)
+            log.info("Robot volume was %s: set to %s, answered %s", volume, DEFAULT_ROBOT_VOLUME,
+                     code)
         except Exception:
             log.exception("The robot's volume could not be checked")
 
