@@ -412,6 +412,13 @@ class WebRtcLink:
     async def _send_async(self, message: dict) -> bool:
         return self._send_now(message)
 
+    def publish(self, topic: str, data) -> bool:
+        """Publish a message on a topic (the lidar's switch)."""
+        if not self._validated:
+            return False
+        self._loop.call_soon_threadsafe(self._send_now, {"type": "msg", "topic": topic, "data": data})
+        return True
+
     def subscribe(self, topic: str, callback: Callable[[dict], None]) -> None:
         """`callback(data)` for every message on `topic`, on the link's thread. Kept across
         reconnects."""

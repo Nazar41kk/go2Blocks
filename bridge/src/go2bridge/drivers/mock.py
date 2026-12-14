@@ -318,6 +318,10 @@ class MockDriver(RobotDriver):
         self._gait, self._style = wanted.gait, style
         return True
 
+    async def obstacle_ahead(self) -> float | None:
+        """The practice robot has no lidar and nothing is ever in its way."""
+        return math.inf
+
     async def move_velocity(self, vx: float, vy: float, vyaw: float) -> None:
         self._integrate()
         self.commands.append((self.now(), "Move"))

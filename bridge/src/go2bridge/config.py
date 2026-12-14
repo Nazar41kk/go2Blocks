@@ -2,6 +2,15 @@
 
 # Movement
 STEP_METERS = 0.25          # one "step" block unit
+# The lidar's "something ahead" corridor (lidar.py): in front of the robot, at body height.
+LIDAR_MAX_RANGE_M = 3.0         # the map reaches about 3.2 m
+LIDAR_HALF_WIDTH_M = 0.25       # the corridor is this far to each side (the robot is about 0.3 m wide)
+LIDAR_BELOW_M = 0.2             # from this far below the robot's body...
+LIDAR_ABOVE_M = 0.15            # ...to this far above it (standing: 12 cm to 47 cm above the floor)
+LIDAR_FLOOR_M = 0.12            # never lower than this above the floor, or the floor itself would count
+LIDAR_FRONT_OFFSET_M = 0.0      # from the pose the lidar reports to the robot's nose. HW-CHECK with a tape measure
+LIDAR_FRESH_S = 1.5             # a map or pose older than this is not used
+LIDAR_WAIT_S = 4.0              # wait this long for the first map after switching the lidar on
 WALK_UNTIL_MAX_M = 3.0      # "walk ... until": stops here if the check never comes true
 SPEED_FORWARD = 0.3         # m/s, below MAX_VX
 SPEED_SIDE = 0.2            # m/s, below MAX_VY

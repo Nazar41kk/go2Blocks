@@ -126,6 +126,11 @@ class RobotDriver(ABC):
         """Walk with the robot's own obstacle avoidance (its lidar) on or off. Only the real
         robot has it."""
 
+    async def obstacle_ahead(self) -> float | None:
+        """How far ahead of the robot the nearest thing is (metres; inf: nothing), from its
+        lidar; None if the lidar gives no data."""
+        return None
+
     @abstractmethod
     async def set_lights(self, level: int) -> None:
         """Head light brightness, 0 (off) to 10. Raises ActionRefused on an error code."""

@@ -39,7 +39,7 @@ import wave
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .. import calibration, config, vision
+from .. import calibration, config, lidar, vision
 from ..actions import DEFAULT_STYLE, STUNTS, STYLES, TRICKS, Action
 from ..diagnostics import find_robot_interface
 from . import webrtc_link
@@ -308,6 +308,9 @@ class Go2SdkDriver(RobotDriver):
         self._long = None           # tricks and one-shot stunts: they reply when they are done
         self._vui = None            # head lights (VuiClient)
         self._avoid = None          # ObstaclesAvoidClient: the robot's lidar steering
+        self._lidar_link = None     # the link the lidar's map and pose are subscribed on
+        self._lidar_map = None      # (VoxelMap, time) of the latest map
+        self._lidar_pose = None     # (Pose, time) of the latest pose
         self._avoid_wanted = True   # the "obstacle avoidance" block (on at every run's start)
         self._avoid_on = False      # the robot is taking its walking from the avoidance service
         self._avoid_broken = False  # the robot refused it: walk without
@@ -678,6 +681,44 @@ class Go2SdkDriver(RobotDriver):
         if (self._audio is not None and self._music_sources
                 and (self._music_task is None or self._music_task.done())):
             self._music_task = asyncio.create_task(self._upload_music())
+
+    async def obstacle_ahead(self) -> float | None:
+        """How far ahead of the robot the nearest thing is (lidar.py). Asked for the first time,
+        it switches the lidar on and listens for its map and pose. They come over a WebRTC
+        link: the Wi-Fi one, or on the cable the one the audio uses. The lidar is never
+        switched off: obstacle avoidance needs it."""
+        link = self._link if self.transport == "wifi" else None
+        if link is None:
+            await self._prefer_audio_link()
+            link = self._audio_link
+        if link is None or not link.connected:
+            return None
+        if self._lidar_link is not link:
+            self._lidar_link = link
+            self._lidar_map = self._lidar_pose = None
+            link.subscribe("rt/utlidar/voxel_map_compressed", self._on_lidar_map)
+            link.subscribe("rt/utlidar/robot_pose", self._on_lidar_pose)
+            link.publish("rt/utlidar/switch", "on")
+        deadline = time.monotonic() + config.LIDAR_WAIT_S
+
+        def fresh(item) -> bool:
+            return item is not None and time.monotonic() - item[1] < config.LIDAR_FRESH_S
+
+        while not (fresh(self._lidar_map) and fresh(self._lidar_pose)):
+            if time.monotonic() > deadline:
+                return None
+            await asyncio.sleep(0.1)
+        return await asyncio.to_thread(lidar.distance_ahead, self._lidar_map[0], self._lidar_pose[0])
+
+    def _on_lidar_map(self, d: dict) -> None:
+        m = lidar.parse_voxel_map(d)
+        if m is not None:
+            self._lidar_map = (m, time.monotonic())
+
+    def _on_lidar_pose(self, d: dict) -> None:
+        pose = lidar.parse_pose(d)
+        if pose is not None:
+            self._lidar_pose = (pose, time.monotonic())
 
     async def _prefer_audio_link(self) -> None:
         """On the cable, the robot's player stops a track about a second after a play request

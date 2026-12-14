@@ -105,6 +105,22 @@
           "additionalProperties": false,
           "required": [
             "kind",
+            "meters"
+          ],
+          "properties": {
+            "kind": {
+              "const": "obstacle_ahead"
+            },
+            "meters": {
+              "$ref": "#/$defs/num"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
             "cond"
           ],
           "properties": {

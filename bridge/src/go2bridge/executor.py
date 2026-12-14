@@ -343,6 +343,13 @@ class Executor:
             return not await self._test(cond["cond"])
         if kind == "sees_color":
             return cond["color"] in await self._look()
+        if kind == "obstacle_ahead":
+            within = min(config.LIDAR_MAX_RANGE_M,
+                         max(0.1, values.to_num(values.evaluate(cond["meters"], self.scope))))
+            d = await self.driver.obstacle_ahead()
+            if d is None:
+                raise RunEnded("failed", "no_lidar")       # no map: do not guess
+            return d <= within
         if kind == "and":
             return await self._test(cond["a"]) and await self._test(cond["b"])
         if kind == "or":
